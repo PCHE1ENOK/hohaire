@@ -1,0 +1,8 @@
+FROM node:24-bookworm-slim
+WORKDIR /app
+COPY index.html server.mjs xlsx.js pdfcore.mjs pdfworker.mjs LICENSE* ./
+RUN mkdir -p /data && chown node:node /data
+ENV HOST=0.0.0.0 PORT=8080 DATA_DIR=/data
+USER node
+EXPOSE 8080
+CMD ["node","server.mjs"]
