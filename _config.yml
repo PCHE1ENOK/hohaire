@@ -1,0 +1,1 @@
+exclude: ["server.mjs","Dockerfile","package.json","README.md","LICENSE.pdfjs"]
