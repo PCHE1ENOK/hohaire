@@ -168,15 +168,32 @@ function fields(raw){
  const rooms=(line.match(/(?:ауд\.?|Л\/з)\s*№?\s*\d+(?:-\d+)*|спорт\.гор\.|с\/з/gi)||[]).map(r=>r.replace(/^ауд\.?\s*/i,'').replace('спорт.гор.','Спортгородок').replace('с/з','Спортзал'))
  return {theme,teachers,rooms}
 }
+const guideFolder=t=>sharedRoot+'guides/'+subjectsMap[t]
+const topicKey=theme=>theme.toLowerCase().replace(/\s+/g,'')
+function sharedQuestions([d,j,t,k],theme){
+ const local=lessonQuestions[[state.group,d,j+1].join(':')]||[]
+ if(!theme||!['Практика','Семинар'].includes(k))return local
+ const guide=methodGuides[t],key=topicKey(theme)
+ const questions=guide?.[k]?.[key]??guide?.[key]??guide?.[theme]
+ if(questions)return questions
+ for(const [date,slot,title,kind,raw] of db[commonGroup]){
+  if(title!==t||kind!==k||topicKey(fields(raw).theme)!==key)continue
+  const list=lessonQuestions[[commonGroup,date,slot+1].join(':')]
+  if(list?.length)return list
+ }
+ return local
+}
 function showLesson(a){
  const [d,j,t,,raw]=a,{theme,teachers,rooms}=fields(raw)
- const questions=methodGuides[t]?.[theme]||lessonQuestions[[state.group,d,j+1].join(':')]||[]
+ const questions=sharedQuestions(a,theme)
+ const guides=['Семинар','Практика'].includes(a[3])&&subjectsMap[t]?catalog.filter(path=>path.startsWith(guideFolder(t)+'/')&&/\.(pdf|docx?)$/i.test(path)):[]
+ const links=guides.length?'<h3>Методические рекомендации</h3>'+guides.map(path=>'<a class="filelink" target="_blank" rel="noopener" href="'+esc(fileUrl(path))+'">'+esc(path.split('/').pop())+'</a>').join(''):''
  const who=teachers.map((name,i)=>'<div class="teacher"><span>'+icon('user')+esc(name)+'</span><span>'+icon('pin')+esc(rooms[i]||rooms[0]||'Не указана')+'</span></div>').join('')
- modal(t,'<div><div class="tag c0">'+(theme?'Тема '+esc(theme):'Тема не указана')+'</div>'+who+'</div><div><h3>Вопросы к паре</h3>'+(questions.length?'<ol>'+questions.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol>':'<p class="muted" style="margin-top:8px">Вопросы пока не добавлены.</p>')+'</div>')
+ modal(t,'<div><div class="tag c0">'+(theme?'Тема '+esc(theme):'Тема не указана')+'</div>'+who+'</div><div><h3>Вопросы к паре</h3>'+(questions.length?'<ol>'+questions.map(q=>'<li>'+esc(q)+'</li>').join('')+'</ol>':'<p class="muted" style="margin-top:8px">Вопросы пока не добавлены.</p>')+'</div>'+links)
 }
 
 const methodGuides={}
-const materialKey=a=>[state.group,a[2],a[3]].join('|')
+const materialKey=a=>[state.group,...a.slice(0,4)].join('|')
 function bank(a){return []}
 function lesson(i){activeKey=materialKey(rows[i]);
  const a=rows[i], [d,j,t,k,raw]=a
@@ -288,14 +305,17 @@ async function excel(file){
  updateDB(data)
 }
 const subjectsMap={'Белорусский язык':'bel','Иностранный язык':'foreign','Физическая культура':'sport','Общая теория права':'theory','Конституционное право':'constitution','Судоустройство':'courts','Профессиональный этикет и речевая культура':'ethics','История государства и права зарубежных стран':'igpzs','История белорусской государственности':'ibg','Философия':'philosophy','Современная политэкономия':'economics'}
-const folderOf=a=>'materials/'+state.group+'/'+(a[3]==='Экзамен'?'exam':'credit')+'/'+subjectsMap[a[2]]
+const commonGroup='6501',sharedRoot='materials/'+commonGroup+'/'
+const folderOf=a=>sharedRoot+(a[3]==='Экзамен'?'exam':'credit')+'/'+subjectsMap[a[2]]
 const github='https://github.com/PCHE1ENOK/hohaire/'
 const linkTo=folder=>github+'upload/main/'+folder
 let published='',catalog=[],activeKey=null,busy=false
 const fileUrl=path=>path.split('/').map(encodeURIComponent).join('/')+'?v='+encodeURIComponent(published)
 function fileList(a){return catalog.filter(f=>f.startsWith(folderOf(a)+'/')&&/\.(pdf|docx?)$/i.test(f))}
 function answerFiles(a){
- const panel=$('#panel0'),available=fileList(a)
+ const panel=$('#panel0'),files=fileList(a)
+ const source=files.find(f=>f.endsWith('/ИБГ_60_ответов.docx')&&files.includes(f.slice(0,-5)+'.pdf'))
+ const available=files.filter(f=>f!==source)
  if(!available.length)return
  panel.innerHTML='<div class="stack" id="documents"></div><div id="reading"></div>'
  for(const path of available){
@@ -307,16 +327,19 @@ function answerFiles(a){
  box.append(download)
  if(pdf){
  const link=document.createElement('a')
- link.className='soft';link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Открыть PDF ↗';box.prepend(link)
+ link.className='soft';link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Открыть PDF';box.prepend(link)
  }
  if(available.length>1&&!/\.doc$/i.test(path)){
  const open=document.createElement('button');open.className='soft';open.textContent='Читать';open.onclick=()=>readMaterial(path);box.append(open)
  }
  $('#documents').append(box)
  }
+ if(source){
+ const word=document.createElement('a');word.className='muted';word.href=fileUrl(source);word.download=source.split('/').pop();word.textContent='Скачать исходный Word';word.style.textAlign='center';$('#documents').append(word)
+ }
  if(available.length===1&&!/\.doc$/i.test(available[0]))readMaterial(available[0])
 }
-const pageMap={"29673664c7a53bdc7ffce639af653eeae42e6ada04d7b850934caa4271307fab": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 24, 25, 25, 25, 26, 26, 26, 27, 27, 27], "ce7d9d3132575623c1af5e38eb582487ca863523f4221a5949e3fe1ae5b23545": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 25, 25], "13af55bd6501a76ab52f307462d6963eb32e081b8d384802357fdee98c669bcd": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23]}
+const pageMap={"904831a74f30a64cfec07565db7d9cc22050c67191bc60f2f555214bbf4c5b1b":[5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64],"29673664c7a53bdc7ffce639af653eeae42e6ada04d7b850934caa4271307fab": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 24, 25, 25, 25, 26, 26, 26, 27, 27, 27], "ce7d9d3132575623c1af5e38eb582487ca863523f4221a5949e3fe1ae5b23545": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 25, 25], "13af55bd6501a76ab52f307462d6963eb32e081b8d384802357fdee98c669bcd": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23]}
 async function readMaterial(path){
  const box=$('#reading'),url=fileUrl(path);box.dataset.current=url
  box.textContent='Загружаю вопросы…'
@@ -355,7 +378,7 @@ async function readMaterial(path){
 }
 function ownerMenu(){
  activeKey=null
- modal('Управление · '+state.group,'<p>Для загрузки войди в GitHub с правом записи в репозиторий. Все материалы будут общедоступны.</p><a class="soft original" href="'+linkTo('schedule')+'" target="_blank" rel="noopener">Обновить расписание Excel</a><small>Загрузи 1_fp.xls в исходном формате за I семестр 2026/27. Подтверди изменения кнопкой Commit changes.</small><h3>Ответы · группа '+state.group+'</h3>'+exams.map(a=>'<a class="filelink" target="_blank" rel="noopener" href="'+linkTo(folderOf(a))+'">'+badge(a[3]==='Экзамен'?3:0,a[3])+' '+esc(a[2])+'</a>').join('')+'<small>Выбери предмет и добавь PDF или Word. Для замены используй прежнее имя файла.</small>')
+ modal('Управление · '+state.group,'<p>Для загрузки войди в GitHub с правом записи в репозиторий. Все материалы будут общедоступны.</p><a class="soft original" href="'+linkTo('schedule')+'" target="_blank" rel="noopener">Обновить расписание Excel</a><small>Загрузи 1_fp.xls в исходном формате за I семестр 2026/27. Подтверди изменения кнопкой Commit changes.</small><h3>Ответы для групп 6501–6504</h3>'+exams.map(a=>'<a class="filelink" target="_blank" rel="noopener" href="'+linkTo(folderOf(a))+'">'+badge(a[3]==='Экзамен'?3:0,a[3])+' '+esc(a[2])+'</a>').join('')+'<small>Загрузи PDF или Word один раз. Файл появится у всех групп. Для замены используй прежнее имя файла.</small><h3>Методички для групп 6501–6504</h3><small>PDF или Word появится у всех групп на семинарах и практике по предмету.</small>'+Object.keys(subjectsMap).sort().map(t=>'<a class="filelink" target="_blank" rel="noopener" href="'+linkTo(guideFolder(t))+'">'+esc(t)+'</a>').join(''))
 }
 async function check(){
  if(busy||document.hidden)return
