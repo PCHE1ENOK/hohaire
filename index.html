@@ -111,7 +111,7 @@ function sessionInfo(a){
 }
 function sessionView(){
  const list=exams.filter(a=>(a[3]==='Экзамен')===examMode)
- return '<h1>Сессия · '+state.group+'</h1><div class="tabs modes">'+['Зачётная сессия','Экзаменационная сессия'].map((name,i)=>'<button id="mode'+i+'" aria-pressed="'+(examMode===!!i)+'" onclick="switchMode('+!!i+')">'+name.replace(' сессия','<br>сессия')+'</button>').join('')+'</div><p class="muted">Выбери предмет, чтобы открыть ответы.</p>'+list.map(a=>'<button class="card" onclick="lesson('+rows.indexOf(a)+')"><time>'+a[0].slice(8)+'.'+a[0].slice(5,7)+'<span>'+times[a[1]]+'</span></time><div>'+badge(examMode?1:0,a[3])+'<h3>'+esc(a[2])+'</h3><div class="meta">'+(examMode?esc(a[5])+'<br>Консультация · '+when(consult(a)):esc(fields(a[4]).rooms.join(' · ')||'Аудитория не указана'))+'</div></div>'+arrow+'</button>').join('')
+ return '<h1>Сессия · '+state.group+'</h1><div class="tabs modes">'+['Зачётная сессия','Экзаменационная сессия'].map((name,i)=>'<button id="mode'+i+'" aria-pressed="'+(examMode===!!i)+'" onclick="switchMode('+!!i+')">'+name.replace(' сессия','<br>сессия')+'</button>').join('')+'</div><p class="muted">Выбери предмет, чтобы открыть ответы.</p>'+list.map(a=>'<button class="card" onclick="lesson('+rows.indexOf(a)+')"><time>'+a[0].slice(8)+'.'+a[0].slice(5,7)+'<span>'+times[a[1]]+'</span></time><div>'+badge(examMode?1:0,a[3])+'<h3>'+esc(a[2])+'</h3>'+(fileList(a).length?'<span class="tag c2">Ответы</span>':'')+'<div class="meta">'+(examMode?esc(a[5])+'<br>Консультация · '+when(consult(a)):esc(fields(a[4]).rooms.join(' · ')||'Аудитория не указана'))+'</div></div>'+arrow+'</button>').join('')
 }
 
 let state={tasks:[],notes:{},group:6501},persist=true,page=0
@@ -292,11 +292,21 @@ async function readMaterial(path){
  try{
  const response=await fetch(url);if(!response.ok)throw Error()
  const data=await response.arrayBuffer()
- const text=/\.pdf$/i.test(path)?await pdfText(data):await docText(data)
- if(!text.trim())throw Error()
+ let pairs
+ if(catalog.includes(path+'.json')){
+  try{
+   const index=await (await fetch(fileUrl(path+'.json'))).json()
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
+   if(index.sha256===digest&&Array.isArray(index.items)&&index.items.length)pairs=index.items
+  }catch{}
+ }
+ if(!pairs){
+  const text=/\.pdf$/i.test(path)?await pdfText(data):await docText(data)
+  if(!text.trim())throw Error()
+  pairs=parseQuestions(text,'qa')
+ }
  if(!box.isConnected||box.dataset.current!==url)return
- const pairs=parseQuestions(text,'qa')
- box.innerHTML='<input type="search" aria-label="Поиск по вопросам и ответам" placeholder="Поиск в документе">'+pairs.map(([q,v],n)=>'<details><summary>'+(n+1)+'. '+esc(q)+'</summary><p>'+esc(v)+'</p></details>').join('')+'<p class="muted" hidden>Ничего не найдено</p>'
+ box.innerHTML='<p class="muted" style="margin-bottom:8px">Вопросов — '+pairs.length+'</p><input type="search" aria-label="Поиск по вопросам и ответам" placeholder="Поиск в документе">'+pairs.map(([q,v],n)=>'<details><summary>'+(n+1)+'. '+esc(q)+'</summary><p>'+esc(v).split('\n\n').map((line,i,lines)=>i>0&&i<lines.length-1&&(line===line.toUpperCase()||lines.length===3&&i===1)?'<strong>'+line+'</strong>':line).join('\n\n')+'</p></details>').join('')+'<p class="muted" hidden>Ничего не найдено</p>'
  box.querySelector('input').oninput=e=>{let count=0;box.querySelectorAll('details').forEach(el=>{el.hidden=!el.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());if(!el.hidden)count++});box.lastChild.hidden=!!count}
  }catch{if(box.dataset.current===url)box.textContent='Предпросмотр недоступен. Скачай оригинал документа.'}
 }
