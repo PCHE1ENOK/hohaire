@@ -76,7 +76,30 @@ main,main.session-view{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 }
 @media(max-width:359px){.box{padding:12px 8px}.card{padding:15px 10px;gap:7px}.card h3{font-size:15px}.title h2{font-size:17px}.week b{font-size:16px}.tabs{gap:2px}.card time{font-size:14px}.card time span{font-size:12px}.circle{min-width:40px}}
 @media(hover:none){.card:hover{background:var(--surface);border-color:var(--edge)}}
-#documents>div{display:flex;align-items:center;gap:6px;min-width:0}#documents>div a{flex:1;min-width:0}#reading{margin-top:12px}.original,.filelink{text-decoration:none;overflow-wrap:anywhere;display:block;text-align:center}.filelink{text-align:left;color:var(--ink);padding:10px 0;border-top:1px solid var(--edge)}.owner{font-size:13px}</style>
+#documents>div{display:flex;align-items:center;gap:6px;min-width:0}#documents>div a{flex:1;min-width:0}#reading{margin-top:12px}.original,.filelink{text-decoration:none;overflow-wrap:anywhere;display:block;text-align:center}.filelink{text-align:left;color:var(--ink);padding:10px 0;border-top:1px solid var(--edge)}.owner{font-size:13px}dialog:has(#reading){width:min(740px,96%);max-height:92dvh;scrollbar-width:thin}
+#documents>div{flex-wrap:wrap;gap:10px}
+#documents>div a,#documents button{display:flex;align-items:center;justify-content:center;text-align:center;padding:11px 6px;font-size:14px;min-height:44px;text-decoration:none}
+#documents a[download]{background:var(--surface);border:1px solid var(--edge);color:var(--secondary)}
+#reading{font-size:16px;line-height:1.6}
+.finder{display:flex;align-items:center;gap:10px;background:var(--surface);padding:6px 0 12px}
+.finder small{white-space:nowrap;font-variant-numeric:tabular-nums}
+.finder input{font-size:16px;line-height:1.35;padding:12px 16px}
+#reading details{background:var(--bg);border:1px solid var(--edge);border-radius:18px;margin:0 0 10px;padding:0;overflow:hidden}
+#reading details[open]{background:var(--surface)}
+#reading summary{display:flex;align-items:flex-start;list-style:none;padding:16px;gap:12px;font-size:16px;line-height:1.45}
+#reading summary::-webkit-details-marker{display:none}
+#reading summary:after{content:'';flex:none;width:7px;height:7px;transform:rotate(45deg);border:solid var(--secondary);border-width:0 1.6px 1.6px 0;margin:6px 2px 0 auto}
+#reading details[open] summary{background:var(--wash);color:var(--ink)}
+#reading details[open] summary:after{transform:rotate(225deg);margin-top:11px}
+.num{display:grid;place-items:center;flex:none;min-width:28px;height:28px;border-radius:10px;background:var(--surface);font-size:14px;color:var(--green);font-weight:700;font-variant-numeric:tabular-nums}
+.question{min-width:0;overflow-wrap:anywhere;padding-top:2px}
+.answer{padding:18px 22px 20px;font-size:17px;line-height:1.68;overflow-wrap:anywhere}
+#reading .answer p{white-space:normal;margin:0}
+.answer p+p{margin-top:12px!important}
+.answer h4{margin:18px 0 6px;color:var(--green);font-size:16px;font-weight:650}
+.sourcePage{display:inline-block;margin-top:18px;font-size:14px;color:var(--secondary);text-underline-offset:4px}
+@media(max-width:640px){dialog:has(#reading){padding:15px;max-height:calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#reading summary{padding:13px 10px;gap:9px;font-size:15px}.answer{padding:14px;font-size:16px}.finder input{padding:11px;font-size:16px}.finder small{font-size:12px}#documents>div a{font-size:13px}}
+</style>
 <header><div><div class="brand"><img alt="Логотип" src="data:image/png;base64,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"></div><nav></nav><div class="school"><b>Факультет права</b><br>Академия МВД РБ</div><button id="theme" aria-label="Тёмная тема"></button></div></header>
 <main><section class="stack"></section></main><p id="network" style="text-align:center" hidden>Не удалось проверить обновления. Показано сохранённое расписание.</p><dialog></dialog>
 
@@ -276,39 +299,59 @@ function answerFiles(a){
  if(!available.length)return
  panel.innerHTML='<div class="stack" id="documents"></div><div id="reading"></div>'
  for(const path of available){
- const box=document.createElement('div'),link=document.createElement('a')
- link.href=fileUrl(path);link.className='soft original';link.download=path.split('/').pop();link.textContent='Скачать · '+link.download
- box.append(link)
- if(!/\.doc$/i.test(path)){
+ const pdf=/\.pdf$/i.test(path),box=document.createElement('div'),url=fileUrl(path)
+ if(available.length>1){let label=document.createElement('b');label.textContent=path.split('/').pop();$('#documents').append(label)}
+ const download=document.createElement('a')
+ download.className='soft';download.download=path.split('/').pop();download.href=url
+ download.textContent=pdf?'Скачать PDF':'Скачать Word'
+ box.append(download)
+ if(pdf){
+ const link=document.createElement('a')
+ link.className='soft';link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Открыть PDF ↗';box.prepend(link)
+ }
+ if(available.length>1&&!/\.doc$/i.test(path)){
  const open=document.createElement('button');open.className='soft';open.textContent='Читать';open.onclick=()=>readMaterial(path);box.append(open)
  }
  $('#documents').append(box)
  }
  if(available.length===1&&!/\.doc$/i.test(available[0]))readMaterial(available[0])
 }
+const pageMap={"29673664c7a53bdc7ffce639af653eeae42e6ada04d7b850934caa4271307fab": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 24, 25, 25, 25, 26, 26, 26, 27, 27, 27], "ce7d9d3132575623c1af5e38eb582487ca863523f4221a5949e3fe1ae5b23545": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23, 24, 24, 25, 25], "13af55bd6501a76ab52f307462d6963eb32e081b8d384802357fdee98c669bcd": [4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 9, 10, 10, 10, 11, 11, 11, 12, 12, 12, 13, 13, 13, 14, 14, 14, 15, 15, 15, 16, 16, 16, 17, 17, 17, 18, 18, 18, 19, 19, 19, 20, 20, 20, 21, 21, 21, 22, 22, 22, 23, 23, 23]}
 async function readMaterial(path){
  const box=$('#reading'),url=fileUrl(path);box.dataset.current=url
- box.textContent='Загружаю текст…'
+ box.textContent='Загружаю вопросы…'
  try{
- const response=await fetch(url);if(!response.ok)throw Error()
- const data=await response.arrayBuffer()
- let pairs
- if(catalog.includes(path+'.json')){
-  try{
-   const index=await (await fetch(fileUrl(path+'.json'))).json()
-   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
-   if(index.sha256===digest&&Array.isArray(index.items)&&index.items.length)pairs=index.items
-  }catch{}
- }
- if(!pairs){
-  const text=/\.pdf$/i.test(path)?await pdfText(data):await docText(data)
-  if(!text.trim())throw Error()
-  pairs=parseQuestions(text,'qa')
+ const pdf=/\.pdf$/i.test(path),indexed=catalog.includes(path+'.json')
+ const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error();return r}
+ const [data,index]=await Promise.all([get(url).then(r=>r.arrayBuffer()),indexed?get(fileUrl(path+'.json')).then(r=>r.json()):null])
+ let pairs,pages
+ if(indexed){
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('')
+ if(!index||index.sha256!==digest||!index.items?.length)throw Error()
+ pairs=index.items;pages=pageMap[digest]
+ }else{
+ const text=pdf?await pdfText(data):await docText(data)
+ if(!text.trim()||/оглавление/i.test(text))throw Error()
+ pairs=parseQuestions(text,'qa')
  }
  if(!box.isConnected||box.dataset.current!==url)return
- box.innerHTML='<p class="muted" style="margin-bottom:8px">Вопросов — '+pairs.length+'</p><input type="search" aria-label="Поиск по вопросам и ответам" placeholder="Поиск в документе">'+pairs.map(([q,v],n)=>'<details><summary>'+(n+1)+'. '+esc(q)+'</summary><p>'+esc(v).split('\n\n').map((line,i,lines)=>i>0&&i<lines.length-1&&(line===line.toUpperCase()||lines.length===3&&i===1)?'<strong>'+line+'</strong>':line).join('\n\n')+'</p></details>').join('')+'<p class="muted" hidden>Ничего не найдено</p>'
- box.querySelector('input').oninput=e=>{let count=0;box.querySelectorAll('details').forEach(el=>{el.hidden=!el.textContent.toLowerCase().includes(e.target.value.trim().toLowerCase());if(!el.hidden)count++});box.lastChild.hidden=!!count}
- }catch{if(box.dataset.current===url)box.textContent='Предпросмотр недоступен. Скачай оригинал документа.'}
+ const body=(v)=>{const lines=v.split(/\n\s*\n/);return lines.map((p,i)=>{
+ const head=i>0&&i<lines.length-1&&(p===p.toUpperCase()||lines.length===3&&i===1)
+ return head?'<h4>'+esc(p)+'</h4>':'<p>'+esc(p)+'</p>'
+ }).join('')}
+ box.innerHTML='<div class="finder"><input type="search" aria-label="Поиск по вопросам и ответам" placeholder="Номер вопроса или текст"><small aria-live="polite"></small></div>'+pairs.map(([q,v],n)=>'<details><summary><span class="num">'+(n+1)+'</span><span class="question">'+esc(q)+'</span></summary><div class="answer">'+body(v)+(pages?.[n]?'<a class="sourcePage" href="'+url+'#page='+pages[n]+'" target="_blank" rel="noopener">Стр. '+pages[n]+' в PDF ↗</a>':'')+'</div></details>').join('')+'<p class="muted" hidden>Ничего не найдено</p>'
+ const input=box.querySelector('input'),counter=box.querySelector('small'),cards=[...box.querySelectorAll('details')]
+ const normalize=t=>t.toLowerCase().replaceAll('ё','е').replace(/\s+/g,' ').trim()
+ const searchable=pairs.map(p=>normalize(p.join(' ')))
+ function search(){
+ const term=normalize(input.value),number=term.match(/^№?\s*(\d{1,3})\.?$/)
+ let count=0
+ cards.forEach((card,i)=>{card.hidden=number?Number(number[1])!==i+1:!searchable[i].includes(term);if(!card.hidden)count++})
+ counter.textContent=term?count+' из '+pairs.length:'Всего '+pairs.length
+ box.lastChild.hidden=count>0
+ }
+ input.oninput=()=>{search();dlg.scrollTop=0};search()
+ }catch{if(box.dataset.current===url)box.textContent='Текст по вопросам недоступен. Открой оригинал документа.'}
 }
 function ownerMenu(){
  activeKey=null
